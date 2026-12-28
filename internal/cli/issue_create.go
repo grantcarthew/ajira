@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/grantcarthew/ajira/internal/api"
 	"github.com/grantcarthew/ajira/internal/config"
@@ -178,6 +179,18 @@ func runIssueCreate(cmd *cobra.Command, args []string) error {
 	}
 	if assigneeAccountID != nil {
 		opts.Assignee = *assigneeAccountID
+	}
+
+	if DryRun() {
+		action := fmt.Sprintf("create issue in %s (%s): %q", opts.Project, opts.IssueType, opts.Summary)
+		if opts.Assignee != "" {
+			action += " (assignee: " + opts.Assignee + ")"
+		}
+		if len(opts.Labels) > 0 {
+			action += " (labels: " + strings.Join(opts.Labels, ", ") + ")"
+		}
+		PrintDryRun(action)
+		return nil
 	}
 
 	result, err := createIssue(ctx, client, opts)
